@@ -21,6 +21,9 @@ android {
         versionCode = providers.gradleProperty("wireguardVersionCode").get().toInt()
         versionName = providers.gradleProperty("wireguardVersionName").get()
         buildConfigField("int", "MIN_SDK_VERSION", minSdk.toString())
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -54,6 +57,10 @@ android {
     }
     lint {
         disable += "LongLogTag"
+        // 有意保留的低版本兼容：API 34 以下 startActivityAndCollapse 只有 Intent 重载
+        disable += "StartActivityAndCollapseDeprecated"
+        // 回主屏幕的标准 ACTION_MAIN+CATEGORY_HOME 被误判为隐式启动非导出组件
+        disable += "UnsafeImplicitIntentLaunch"
         warning += "MissingTranslation"
         warning += "ImpliedQuantity"
     }

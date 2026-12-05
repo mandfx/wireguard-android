@@ -21,64 +21,235 @@
         <variable
             name="tunnels"
             type="com.wireguard.android.databinding.ObservableKeyedArrayList&lt;String, ObservableTunnel&gt;" />
+
+        <!-- 隧道列表异步加载完成前，所有状态区保持隐藏，避免闪现空隧道卡片 -->
+        <variable
+            name="tunnelsLoaded"
+            type="boolean" />
     </data>
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/main_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorSurface"
+        android:background="?android:colorBackground"
         android:clipChildren="false">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/tunnel_list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:nextFocusDown="@id/create_fab"
-            android:nextFocusForward="@id/create_fab"
-            android:paddingBottom="@{@dimen/design_fab_size_normal * 1.1f}"
-            android:visibility="@{tunnels.size() > 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
-            app:configurationHandler="@{rowConfigurationHandler}"
-            app:items="@{tunnels}"
-            app:layout="@{@layout/tunnel_list_item}"
-            tools:itemCount="12"
-            tools:listitem="@layout/tunnel_list_item" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:orientation="vertical"
-            android:visibility="@{tunnels.size() == 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
-            tools:visibility="gone">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/logo_placeholder"
-                android:layout_width="140dp"
-                android:layout_height="140dp"
-                android:layout_gravity="center"
-                android:layout_marginBottom="20dp"
-                android:alpha="0.3333333"
-                android:src="@mipmap/ic_launcher" />
+            <!-- 状态英雄卡（参考 KernelSU miuix 主页） -->
+            <FrameLayout
+                android:id="@+id/hero_section"
+                android:layout_width="match_parent"
+                android:layout_height="144dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/wg_hero_bg"
+                android:clipToOutline="true"
+                android:visibility="gone"
+                tools:visibility="visible">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/hero_shield"
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:layout_gravity="end|bottom"
+                    android:translationX="32dp"
+                    android:translationY="40dp"
+                    android:src="@drawable/wg_ic_shield_off" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="22dp">
+
+                    <TextView
+                        android:id="@+id/hero_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/hero_disconnected_title"
+                        android:textColor="@color/wg_hero_off_title"
+                        android:textSize="24sp" />
+
+                    <TextView
+                        android:id="@+id/hero_subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/hero_subtitle_empty"
+                        android:textColor="@color/wg_hero_off_sub"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/hero_tag"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/wg_hero_tag"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="5dp"
+                        android:text="@string/hero_tag_go"
+                        android:textColor="@color/wg_hero_tag_off_text"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- 当前隧道流量统计 -->
+            <LinearLayout
+                android:id="@+id/stats_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/wg_stats_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="13dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_downlink"
+                        android:textColor="@color/wg_hero_off_sub"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/stats_rx"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        tools:text="24.6 MB" />
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/wg_stats_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="13dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_uplink"
+                        android:textColor="@color/wg_hero_off_sub"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/stats_tx"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        tools:text="8.2 MB" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 隧道区段标题 -->
             <TextView
+                android:id="@+id/tunnel_section_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginStart="@dimen/tunnel_list_placeholder_margin"
-                android:layout_marginEnd="@dimen/tunnel_list_placeholder_margin"
-                android:text="@string/tunnel_list_placeholder"
-                android:textSize="20sp" />
+                android:layout_marginHorizontal="22dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/tunnel_section_title"
+                android:textColor="@color/wg_hero_off_sub"
+                android:textSize="14sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/tunnel_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:nextFocusDown="@id/create_fab"
+                    android:nextFocusForward="@id/create_fab"
+                    android:paddingBottom="@{@dimen/design_fab_size_normal * 1.1f}"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="8dp"
+                    android:visibility="@{tunnelsLoaded &amp;&amp; tunnels != null &amp;&amp; tunnels.size() > 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
+                    app:configurationHandler="@{rowConfigurationHandler}"
+                    app:items="@{tunnels}"
+                    app:layout="@{@layout/tunnel_list_item}"
+                    tools:itemCount="8"
+                    tools:listitem="@layout/tunnel_list_item" />
+
+                <LinearLayout
+                    android:id="@+id/empty_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:orientation="vertical"
+                    android:translationY="-48dp"
+                    android:visibility="@{tunnelsLoaded &amp;&amp; (tunnels == null || tunnels.size() == 0) ? android.view.View.VISIBLE : android.view.View.GONE}"
+                    tools:visibility="visible">
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:id="@+id/logo_placeholder"
+                        android:layout_width="140dp"
+                        android:layout_height="140dp"
+                        android:layout_gravity="center"
+                        android:layout_marginBottom="20dp"
+                        android:alpha="0.3333333"
+                        android:src="@mipmap/ic_launcher" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginStart="@dimen/tunnel_list_placeholder_margin"
+                        android:layout_marginEnd="@dimen/tunnel_list_placeholder_margin"
+                        android:text="@string/tunnel_list_placeholder"
+                        android:textSize="20sp" />
+                </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
 
+        <!-- 设计稿：56dp 纯圆形 MIUI 蓝按钮 + 白色细加号，无阴影 -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/create_fab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:layout_gravity="bottom|end"
             android:layout_margin="@dimen/fab_margin"
             android:nextFocusUp="@id/tunnel_list"
+            app:backgroundTint="@color/wg_switch_on"
+            app:tint="@android:color/white"
+            app:elevation="0dp"
+            app:pressedTranslationZ="0dp"
+            app:shapeAppearanceOverlay="@style/WireGuardTheme.FabCircle"
             app:srcCompat="@drawable/ic_action_add_white" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -6,27 +6,93 @@
 
     <style name="WireGuardTheme.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">?attr/colorSurface</item>
+        <item name="titleCentered">true</item>
+        <item name="titleTextAppearance">@style/WireGuardTheme.Toolbar.TitleText</item>
+    </style>
+
+    <style name="WireGuardTheme.Toolbar.TitleText" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="AppThemeBase" parent="WireGuardTheme">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
         <item name="materialCardViewStyle">@style/WireGuardTheme.MaterialCardView</item>
         <item name="toolbarStyle">@style/WireGuardTheme.Toolbar</item>
+        <!-- MaterialSwitch 构造函数读取的是 materialSwitchStyle 而非 switchStyle，
+             两个都指到自定义胶囊样式，主页隧道开关才会生效 -->
+        <item name="switchStyle">@style/WireGuardTheme.Switch</item>
+        <item name="materialSwitchStyle">@style/WireGuardTheme.Switch</item>
         <item name="bottomSheetDialogTheme">@style/WireGuardTheme.BottomSheetDialog</item>
+        <item name="preferenceTheme">@style/WireGuardTheme.PreferenceTheme</item>
         <item name="android:statusBarColor">?android:colorBackground</item>
+        <item name="android:navigationBarColor">?android:colorBackground</item>
         <item name="android:windowLightStatusBar">@bool/light_status_bar</item>
+    </style>
+
+    <!-- HyperOS 胶囊开关：开 = MIUI 蓝实心轨道 + 白旋钮，关 = 灰轨道 + 白旋钮。
+         不用 M3 默认 thumbIcon（对勾）/trackDecoration（描边），两者都用自定义 selector。 -->
+    <style name="WireGuardTheme.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:thumb">@drawable/wg_switch_thumb</item>
+        <item name="track">@drawable/wg_switch_track</item>
+        <item name="thumbIcon">@null</item>
+        <item name="trackDecoration">@null</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="thumbElevation">0dp</item>
+        <item name="trackHeight">30dp</item>
     </style>
 
     <!-- Various additional API-specific features in values-v*/styles.xml -->
     <style name="AppTheme" parent="AppThemeBase" />
 
+    <!-- 主页新建隧道 FAB：设计稿纯圆形、无阴影 -->
+    <style name="WireGuardTheme.FabCircle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <style name="WireGuardTheme.MaterialCardView" parent="Widget.Material3.CardView.Elevated">
-        <item name="cornerRadius">4dp</item>
+        <item name="cornerRadius">16dp</item>
         <item name="contentPadding">8dp</item>
+        <item name="cardBackgroundColor">@color/wg_card</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="WireGuardTheme.PreferenceTheme" parent="PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/WireGuardTheme.Preference</item>
+        <item name="dialogPreferenceStyle">@style/WireGuardTheme.Preference</item>
+        <item name="switchPreferenceCompatStyle">@style/WireGuardTheme.Preference.Switch</item>
+        <item name="preferenceFragmentStyle">@style/WireGuardTheme.PreferenceFragment</item>
+    </style>
+
+    <style name="WireGuardTheme.Preference">
+        <item name="android:layout">@layout/wg_preference_item</item>
+    </style>
+
+    <style name="WireGuardTheme.Preference.Switch">
+        <item name="android:layout">@layout/wg_preference_item</item>
+        <!-- SwitchPreferenceCompat 绑定依赖 R.id.switchWidget；
+             用自定义 wg_preference_switch 显式指定胶囊 drawable，确保外观与主页一致 -->
+        <item name="android:widgetLayout">@layout/wg_preference_switch</item>
+    </style>
+
+    <style name="WireGuardTheme.PreferenceFragment">
+        <item name="android:divider">@null</item>
+        <item name="android:dividerHeight">0dp</item>
     </style>
 
     <style name="WireGuardTheme.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="android:windowIsFloating">false</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="ScanTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
     </style>
 
     <style name="NoBackgroundTheme" parent="AppTheme">

@@ -20,6 +20,11 @@ android {
     namespace = "${pkg}.tunnel"
     defaultConfig {
         minSdk = 24
+        externalNativeBuild {
+            cmake {
+                abiFilters += "arm64-v8a"
+            }
+        }
     }
     externalNativeBuild {
         cmake {

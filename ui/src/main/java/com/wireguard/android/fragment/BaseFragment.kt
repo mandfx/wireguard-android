@@ -37,7 +37,7 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
         val tunnel = pendingTunnel
         val checked = pendingTunnelUp
         if (tunnel != null && checked != null)
-            setTunnelStateWithPermissionsResult(tunnel, checked)
+            lifecycleScope.launch { setTunnelStateWithPermissionsResult(tunnel, checked) }
         pendingTunnel = null
         pendingTunnelUp = null
     }
@@ -66,7 +66,8 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
         } ?: return
         val activity = activity ?: return
         activity.lifecycleScope.launch {
-            if (Application.getBackend() is GoBackend) {
+            // 关闭隧道不需要 VpnService 授权，跳过 prepare 直接省掉一次 binder 调用
+            if (checked && Application.getBackend() is GoBackend) {
                 try {
                     val intent = GoBackend.VpnService.prepare(activity)
                     if (intent != null) {
@@ -83,28 +84,29 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
                     Log.e(TAG, message, e)
                 }
             }
+            // 直接调用，不再多 launch 一层协程
             setTunnelStateWithPermissionsResult(tunnel, checked)
         }
     }
 
-    private fun setTunnelStateWithPermissionsResult(tunnel: ObservableTunnel, checked: Boolean) {
+    private suspend fun setTunnelStateWithPermissionsResult(tunnel: ObservableTunnel, checked: Boolean) {
         val activity = activity ?: return
-        activity.lifecycleScope.launch {
-            try {
-                tunnel.setStateAsync(Tunnel.State.of(checked))
-            } catch (e: Throwable) {
-                val error = ErrorMessages[e]
-                val messageResId = if (checked) R.string.error_up else R.string.error_down
-                val message = activity.getString(messageResId, error)
-                val view = view
-                if (view != null)
-                    Snackbar.make(view, message, Snackbar.LENGTH_LONG)
-                        .setAnchorView(view.findViewById(R.id.create_fab))
-                        .show()
-                else
-                    Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
-                Log.e(TAG, message, e)
-            }
+        try {
+            tunnel.setStateAsync(Tunnel.State.of(checked))
+        } catch (e: Throwable) {
+            // 乐观更新失败：用真实 state 重新通知绑定，让 ToggleSwitch 回滚旋钮
+            tunnel.onStateChanged(tunnel.state)
+            val error = ErrorMessages[e]
+            val messageResId = if (checked) R.string.error_up else R.string.error_down
+            val message = activity.getString(messageResId, error)
+            val view = view
+            if (view != null)
+                Snackbar.make(view, message, Snackbar.LENGTH_LONG)
+                    .setAnchorView(view.findViewById(R.id.create_fab))
+                    .show()
+            else
+                Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+            Log.e(TAG, message, e)
         }
     }
 

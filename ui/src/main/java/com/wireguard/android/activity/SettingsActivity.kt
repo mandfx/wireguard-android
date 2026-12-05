@@ -7,15 +7,15 @@ package com.wireguard.android.activity
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
-import android.view.ViewGroup
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.recyclerview.widget.RecyclerView
 import com.wireguard.android.Application
 import com.wireguard.android.QuickTileService
 import com.wireguard.android.R
@@ -32,9 +32,13 @@ import kotlinx.coroutines.withContext
 class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (supportFragmentManager.findFragmentById(android.R.id.content) == null) {
+        enableEdgeToEdge()
+        setContentView(R.layout.activity_settings)
+        setSupportActionBar(findViewById(R.id.toolbar))
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        if (supportFragmentManager.findFragmentById(R.id.settings_container) == null) {
             supportFragmentManager.commit {
-                add(android.R.id.content, SettingsFragment())
+                add(R.id.settings_container, SettingsFragment())
             }
         }
     }
@@ -49,46 +53,43 @@ class SettingsActivity : AppCompatActivity() {
 
     class SettingsFragment : PreferenceFragmentCompat() {
 
-        // Since this is pretty much abandoned by androidx, it never got updated for proper EdgeToEdge support,
-        // which is enabled everywhere for API 35. So handle the insets manually here.
-        override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-            val view = super.onCreateView(inflater, container, savedInstanceState)
-            view.fitsSystemWindows = true
-            return view
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+            // 卡片式行布局自带间距，移除 PreferenceFragmentCompat 内置的分隔线装饰
+            view.findViewById<RecyclerView>(androidx.preference.R.id.recycler_view)?.let { rv ->
+                while (rv.itemDecorationCount > 0) rv.removeItemDecorationAt(0)
+                // 关闭 item 增删动画，避免每次进入出现"展开"过渡
+                rv.itemAnimator = null
+            }
         }
 
         override fun onCreatePreferences(savedInstanceState: Bundle?, key: String?) {
             preferenceManager.preferenceDataStore = PreferencesPreferenceDataStore(lifecycleScope, Application.getPreferencesDataStore())
             addPreferencesFromResource(R.xml.preferences)
-            preferenceScreen.initialExpandedChildrenCount = 5
 
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || QuickTileService.isAdded) {
-                val quickTile = preferenceManager.findPreference<Preference>("quick_tile")
-                quickTile?.parent?.removePreference(quickTile)
-                --preferenceScreen.initialExpandedChildrenCount
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val darkTheme = preferenceManager.findPreference<Preference>("dark_theme")
-                darkTheme?.parent?.removePreference(darkTheme)
-                --preferenceScreen.initialExpandedChildrenCount
+            // 磁贴入口常驻显示：Android 14+ 系统会主动 bind TileService 触发 onCreate()
+            // 置 isAdded=true，旧逻辑据此删除该项导致无法一键添加。改为始终保留，
+            // 由 QuickTilePreference 点击时直连系统添加对话框，已添加则给出提示。
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                preferenceManager.findPreference<Preference>("quick_tile")?.summary =
+                    getString(R.string.quick_settings_tile_add_manual)
             }
             if (AdminKnobs.disableConfigExport) {
                 val zipExporter = preferenceManager.findPreference<Preference>("zip_exporter")
                 zipExporter?.parent?.removePreference(zipExporter)
             }
+            // WgQuick 专属项：先全部隐藏，等后端就绪后一次性决定去留。
+            // 不先 false 再 true，避免每次进入出现"折叠→展开"动画。
             val wgQuickOnlyPrefs = arrayOf(
                 preferenceManager.findPreference("tools_installer"),
                 preferenceManager.findPreference("restore_on_boot"),
                 preferenceManager.findPreference<Preference>("multiple_tunnels")
             ).filterNotNull()
-            wgQuickOnlyPrefs.forEach { it.isVisible = false }
             lifecycleScope.launch {
-                if (Application.getBackend() is WgQuickBackend) {
-                    ++preferenceScreen.initialExpandedChildrenCount
-                    wgQuickOnlyPrefs.forEach { it.isVisible = true }
-                } else {
+                if (Application.getBackend() !is WgQuickBackend) {
                     wgQuickOnlyPrefs.forEach { it.parent?.removePreference(it) }
                 }
+                // 外部控制 / 捐赠等项本就常驻，无需任何折叠处理
             }
             preferenceManager.findPreference<Preference>("log_viewer")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), LogViewerActivity::class.java))

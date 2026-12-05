@@ -106,8 +106,17 @@ object BindingAdapters {
     ) {
         if (view.layoutManager == null)
             view.layoutManager = LinearLayoutManager(view.context, RecyclerView.VERTICAL, false)
-        if (oldList === newList && oldLayoutId == newLayoutId)
+        if (oldList === newList && oldLayoutId == newLayoutId) {
+            // 列表和布局没变但 handler 可能迟到赋值（如异步加载时），
+            // 必须补设并刷新，否则条目点击和开关回调永远为空。
+            @Suppress("UNCHECKED_CAST")
+            val existing = view.adapter as? ObservableKeyedRecyclerViewAdapter<K, E>?
+            if (existing != null) {
+                existing.setRowConfigurationHandler(newRowConfigurationHandler)
+                existing.notifyDataSetChanged()
+            }
             return
+        }
         // The ListAdapter interface is not generic, so this cannot be checked.
         @Suppress("UNCHECKED_CAST") var adapter = view.adapter as? ObservableKeyedRecyclerViewAdapter<K, E>?
         // If the layout changes, any existing adapter must be replaced.

@@ -25,9 +25,9 @@ import kotlinx.coroutines.withContext
 class VersionPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
     private var versionSummary: String? = null
 
-    override fun getSummary() = versionSummary
+    override fun getSummary() = versionSummary?.let { "v${BuildConfig.VERSION_NAME} · $it" }
 
-    override fun getTitle() = context.getString(R.string.version_title, BuildConfig.VERSION_NAME)
+    override fun getTitle() = context.getString(R.string.version_header_title)
 
     override fun onClick() {
         val intent = Intent(Intent.ACTION_VIEW)
@@ -48,6 +48,7 @@ class VersionPreference(context: Context, attrs: AttributeSet?) : Preference(con
     }
 
     init {
+        layoutResource = R.layout.wg_preference_header
         lifecycleScope.launch {
             val backend = Application.getBackend()
             versionSummary = getContext().getString(R.string.version_summary_checking, getBackendPrettyName(context, backend).lowercase())

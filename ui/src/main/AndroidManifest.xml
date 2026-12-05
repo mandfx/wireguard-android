@@ -89,9 +89,9 @@
             android:parentActivityName=".activity.MainActivity" />
 
         <activity
-            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:name=".activity.ScanCaptureActivity"
             android:screenOrientation="fullSensor"
-            tools:replace="screenOrientation" />
+            android:theme="@style/ScanTheme" />
 
         <activity
             android:name=".activity.LogViewerActivity"

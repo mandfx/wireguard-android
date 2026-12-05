@@ -1,9 +1,9 @@
+# R8: 压缩 + 优化 + 混淆
 -allowaccessmodification
 -dontusemixedcaseclassnames
--dontobfuscate
 -verbose
 
--keepattributes *Annotation*
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
 -keepclasseswithmembernames class * {
     native <methods>;
@@ -33,3 +33,18 @@
 -keepclasseswithmembers class * {
     @androidx.annotation.Keep <init>(...);
 }
+
+# ===== 应用内反射点（开启混淆必须保留） =====
+
+# preferences.xml 中以类名为标签的自定义 Preference（androidx PreferenceInflater 反射实例化）
+-keep class com.wireguard.android.preference.** { *; }
+
+# 布局 XML 中以类名实例化的自定义 View（LayoutInflater 反射）
+-keepnames class com.wireguard.android.widget.** { <init>(...); }
+
+# FragmentManager 进程恢复/配置变更时按保存的类名重建 Fragment
+-keepnames class * extends androidx.fragment.app.Fragment { <init>(...); }
+
+# DataBinding：生成的 Mapper 直接引用 BindingAdapters，但保留整个包以确保
+# 布局属性解析与自定义可观察适配器在任何优化路径下都完整
+-keep class com.wireguard.android.databinding.** { *; }

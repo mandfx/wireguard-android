@@ -5,6 +5,7 @@
 package com.wireguard.android.fragment
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.res.Resources
 import android.os.Bundle
 import android.util.Log
@@ -21,14 +22,22 @@ import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
+import androidx.core.content.ContextCompat
+import androidx.databinding.Observable
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import com.google.zxing.qrcode.QRCodeReader
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.wireguard.android.Application
+import com.wireguard.android.BR
 import com.wireguard.android.R
+import com.wireguard.android.activity.ScanCaptureActivity
 import com.wireguard.android.activity.TunnelCreatorActivity
+import com.wireguard.android.backend.Tunnel.State
+import com.wireguard.android.backend.WgQuickBackend
 import com.wireguard.android.databinding.ObservableKeyedRecyclerViewAdapter.RowConfigurationHandler
 import com.wireguard.android.databinding.TunnelListFragmentBinding
 import com.wireguard.android.databinding.TunnelListItemBinding
@@ -41,6 +50,7 @@ import com.wireguard.android.widget.MultiselectableRelativeLayout
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -83,12 +93,39 @@ class TunnelListFragment : BaseFragment() {
 
     private val snackbarUpdateShower = SnackbarUpdateShower(this)
 
+    // 英雄卡状态观察：lastUsedTunnel 变化（隧道启停）触发刷新
+    private val heroUpdateCallback = object : Observable.OnPropertyChangedCallback() {
+        override fun onPropertyChanged(sender: Observable?, propertyId: Int) {
+            if (propertyId == BR.lastUsedTunnel || propertyId == 0)
+                lifecycleScope.launch { updateHero() }
+        }
+    }
+
+    // 每个隧道的 state 变化回调（隧道对象为单例，Map 去重防止重复注册）
+    private val tunnelStateCallbacks = mutableMapOf<ObservableTunnel, Observable.OnPropertyChangedCallback>()
+
+    // 英雄卡视觉状态缓存：只有真正变化时才重设背景/图标/颜色，
+    // 避免每秒轮询 new ColorStateList / new Drawable 导致整卡重绘闪烁
+    private var lastHeroVisualKey: String? = null
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if (savedInstanceState != null) {
             val checkedItems = savedInstanceState.getIntegerArrayList(CHECKED_ITEMS)
             if (checkedItems != null) {
                 for (i in checkedItems) actionModeListener.setItemChecked(i, true)
+            }
+        }
+        Application.getTunnelManager().addOnPropertyChangedCallback(heroUpdateCallback)
+        // 首帧只做一次完整状态刷新
+        viewLifecycleOwner.lifecycleScope.launch { updateHero() }
+        // 每秒只刷新流量数字，不再重设英雄卡的背景/图标/颜色，避免周期性重绘闪烁
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    updateStatsText()
+                    delay(1000)
+                }
             }
         }
     }
@@ -119,6 +156,7 @@ class TunnelListFragment : BaseFragment() {
                                 ScanOptions()
                                     .setOrientationLocked(false)
                                     .setBeepEnabled(false)
+                                    .setCaptureActivity(ScanCaptureActivity::class.java)
                                     .setPrompt(getString(R.string.qr_code_hint))
                             )
                         }
@@ -136,6 +174,10 @@ class TunnelListFragment : BaseFragment() {
     }
 
     override fun onDestroyView() {
+        Application.getTunnelManager().removeOnPropertyChangedCallback(heroUpdateCallback)
+        for ((tunnel, callback) in tunnelStateCallbacks) tunnel.removeOnPropertyChangedCallback(callback)
+        tunnelStateCallbacks.clear()
+        lastHeroVisualKey = null
         binding = null
         super.onDestroyView()
     }
@@ -171,7 +213,13 @@ class TunnelListFragment : BaseFragment() {
         super.onViewStateRestored(savedInstanceState)
         binding ?: return
         binding!!.fragment = this
-        lifecycleScope.launch { binding!!.tunnels = Application.getTunnelManager().getTunnels() }
+        lifecycleScope.launch {
+            binding!!.tunnels = Application.getTunnelManager().getTunnels()
+            // 数据就绪后再放开可见性，避免进入主页瞬间闪现空隧道卡片/占位图。
+            // 不要在这里 executePendingBindings()：若 getTunnels() 未挂起，会抢在
+            // rowConfigurationHandler 赋值前完成绑定，导致列表项点击/开关回调丢失。
+            binding!!.tunnelsLoaded = true
+        }
         binding!!.rowConfigurationHandler = object : RowConfigurationHandler<TunnelListItemBinding, ObservableTunnel> {
             override fun onConfigureRow(binding: TunnelListItemBinding, item: ObservableTunnel, position: Int) {
                 binding.fragment = this@TunnelListFragment
@@ -190,6 +238,14 @@ class TunnelListFragment : BaseFragment() {
                     (binding.root as MultiselectableRelativeLayout).setMultiSelected(actionModeListener.checkedItems.contains(position))
                 else
                     (binding.root as MultiselectableRelativeLayout).setSingleSelected(selectedTunnel == item)
+                tunnelStateCallbacks.getOrPut(item) {
+                    object : Observable.OnPropertyChangedCallback() {
+                        override fun onPropertyChanged(sender: Observable?, propertyId: Int) {
+                            if (propertyId == BR.state || propertyId == 0)
+                                lifecycleScope.launch { updateHero() }
+                        }
+                    }.also { item.addOnPropertyChangedCallback(it) }
+                }
             }
         }
     }
@@ -206,6 +262,81 @@ class TunnelListFragment : BaseFragment() {
 
     private fun viewForTunnel(tunnel: ObservableTunnel, tunnels: List<*>): MultiselectableRelativeLayout? {
         return binding?.tunnelList?.findViewHolderForAdapterPosition(tunnels.indexOf(tunnel))?.itemView as? MultiselectableRelativeLayout
+    }
+
+    private suspend fun updateHero() {
+        val b = binding ?: return
+        val ctx = b.root.context
+        val manager = Application.getTunnelManager()
+        val tunnels = manager.getTunnels()
+        val lastUsed = manager.lastUsedTunnel
+        val connected = lastUsed != null && lastUsed.state == State.UP
+        val empty = tunnels.isEmpty()
+        val isKernel = Application.getBackend() is WgQuickBackend
+
+        // 视觉状态不变时完全跳过背景/图标/颜色的重设。
+        // 之前每秒 new ColorStateList + new Drawable 会让整张卡片反复重绘，
+        // 这正是“切换时卡片闪一下”和轻微卡顿的来源。
+        val visualKey = "$connected|$empty|$isKernel|${lastUsed?.name ?: ""}"
+        if (visualKey != lastHeroVisualKey) {
+            lastHeroVisualKey = visualKey
+            b.heroSection.visibility = if (empty) View.GONE else View.VISIBLE
+            b.heroSection.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(ctx, if (connected) R.color.wg_hero_on_bg else R.color.wg_hero_off_bg))
+            // 盾牌 drawable 自身已按主题配色，不设 imageTintList，否则会丢掉镂空细节
+            b.heroShield.setImageDrawable(
+                ContextCompat.getDrawable(ctx, if (connected) R.drawable.wg_ic_shield_on else R.drawable.wg_ic_shield_off))
+            b.heroShield.imageTintList = null
+            b.heroTitle.text = getString(if (connected) R.string.hero_connected_title else R.string.hero_disconnected_title)
+            b.heroTitle.setTextColor(ContextCompat.getColor(ctx, if (connected) R.color.wg_hero_on_title else R.color.wg_hero_off_title))
+            b.heroSubtitle.text = when {
+                connected -> getString(R.string.hero_subtitle_connected, lastUsed.name)
+                empty -> getString(R.string.hero_subtitle_empty)
+                else -> getString(R.string.hero_subtitle_idle)
+            }
+            b.heroSubtitle.setTextColor(ContextCompat.getColor(ctx, if (connected) R.color.wg_hero_on_sub else R.color.wg_hero_off_sub))
+            b.heroTag.text = getString(if (isKernel) R.string.hero_tag_kernel else R.string.hero_tag_go)
+            b.heroTag.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(ctx, if (connected) R.color.wg_hero_tag_on_bg else R.color.wg_hero_tag_off_bg))
+            b.heroTag.setTextColor(ContextCompat.getColor(ctx, if (connected) R.color.wg_hero_tag_on_text else R.color.wg_hero_tag_off_text))
+            b.tunnelSectionLabel.visibility = if (empty) View.GONE else View.VISIBLE
+        }
+
+        // 上行/下行统计卡常驻显示：有隧道时就一直显示，断开只把数字归零，
+        // 不再做淡入淡出/位移切换，彻底消除开关隧道时卡片闪动与加载动画的体验问题。
+        val statsVisible = !empty
+        if (statsVisible != (b.statsRow.visibility == View.VISIBLE)) {
+            b.statsRow.visibility = if (statsVisible) View.VISIBLE else View.GONE
+        }
+        b.statsRow.alpha = 1f
+        b.statsRow.translationY = 0f
+        updateStatsText()
+    }
+
+    /** 只刷新流量数字，不触碰英雄卡视觉，供每秒轮询调用；断开时归零 */
+    private suspend fun updateStatsText() {
+        val b = binding ?: return
+        val lastUsed = Application.getTunnelManager().lastUsedTunnel
+        if (lastUsed == null || lastUsed.state != State.UP) {
+            b.statsRx.text = formatBytes(0)
+            b.statsTx.text = formatBytes(0)
+            return
+        }
+        try {
+            val stats = lastUsed.getStatisticsAsync()
+            b.statsRx.text = formatBytes(stats.totalRx())
+            b.statsTx.text = formatBytes(stats.totalTx())
+        } catch (_: Throwable) {
+            b.statsRx.text = formatBytes(0)
+            b.statsTx.text = formatBytes(0)
+        }
+    }
+
+    private fun formatBytes(bytes: Long): String = when {
+        bytes >= 1L shl 30 -> "%.1f GB".format(bytes / 1e9)
+        bytes >= 1L shl 20 -> "%.1f MB".format(bytes / 1e6)
+        bytes >= 1L shl 10 -> "%.1f KB".format(bytes / 1e3)
+        else -> "$bytes B"
     }
 
     private inner class ActionModeListener : ActionMode.Callback {

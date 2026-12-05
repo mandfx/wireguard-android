@@ -188,6 +188,10 @@
     <string name="private_key">Private key</string>
     <string name="public_key">Public key</string>
     <string name="qr_code_hint">Tip: generate with `qrencode -t ansiutf8 &lt; tunnel.conf`.</string>
+    <string name="scan_qr_title">Scan QR code</string>
+    <string name="back_button_title">Back</string>
+    <string name="quick_settings_tile_add_manual">Open the quick settings panel, tap Edit, and add the WireGuard tile manually.</string>
+    <string name="version_header_title" translatable="false">WireGuard for Android</string>
     <string name="quick_settings_tile_add_title">Add tile to quick settings panel</string>
     <string name="quick_settings_tile_add_summary">The shortcut tile toggles the most recent tunnel</string>
     <string name="quick_settings_tile_add_failure">Unable to add shortcut tile: error %d</string>
@@ -228,6 +232,18 @@
     <string name="tunnel_error_already_exists">Tunnel “%s” already exists</string>
     <string name="tunnel_error_invalid_name">Invalid name</string>
     <string name="tunnel_list_placeholder">Add a tunnel using the button below</string>
+    <string name="hero_connected_title">Connected</string>
+    <string name="hero_disconnected_title">Not connected</string>
+    <string name="hero_subtitle_empty">Tap the button below to add a tunnel</string>
+    <string name="hero_subtitle_idle">Toggle a switch to enable a tunnel</string>
+    <string name="hero_subtitle_connected">Active tunnel · %s</string>
+    <string name="hero_tag_kernel">Kernel module</string>
+    <string name="hero_tag_go">Go backend</string>
+    <string name="stats_downlink">Downlink</string>
+    <string name="stats_uplink">Uplink</string>
+    <string name="tunnel_section_title">Tunnels</string>
+    <string name="tunnel_state_up">Enabled · protecting</string>
+    <string name="tunnel_state_down">Disabled</string>
     <string name="tunnel_name">Tunnel Name</string>
     <string name="tunnel_on_error">Unable to turn tunnel on (wgTurnOn returned %d)</string>
     <string name="tunnel_dns_failure">Unable to resolve DNS hostname: “%s”</string>
