@@ -1,0 +1,89 @@
+<svg viewBox="0 0 680 690" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>WireGuard HyperOS 风格主页设计图（暗色 + 状态细节）</title>
+  <desc>暗色主题主页样机、未连接状态卡与开关按钮两态设计</desc>
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <text class="th" x="185" y="30" text-anchor="middle" dominant-baseline="central" font-size="15">暗色主题</text>
+  <text class="th" x="500" y="30" text-anchor="middle" dominant-baseline="central" font-size="15">状态细节</text>
+
+  <rect x="40" y="40" width="290" height="610" rx="30" fill="#121417" stroke="#2E3138" stroke-width="0.5"/>
+
+  <text class="ts" x="70" y="64" font-size="12" fill="#9BA0AA">9:41</text>
+  <rect x="275" y="58" width="16" height="9" rx="2.5" fill="none" stroke="#9BA0AA" stroke-width="1"/>
+  <rect x="277" y="60" width="10" height="5" rx="1" fill="#9BA0AA"/>
+  <path d="M260 66 l5 -4 l5 4 l-2 0 l-3 -2.5 l-3 2.5 z" fill="#9BA0AA"/>
+
+  <path d="M74 90 l-7 7 l7 7" fill="none" stroke="#E8EAED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="185" y="97" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="500" fill="#E8EAED">WireGuard</text>
+  <circle cx="296" cy="88" r="1.6" fill="#E8EAED"/><circle cx="296" cy="94" r="1.6" fill="#E8EAED"/><circle cx="296" cy="100" r="1.6" fill="#E8EAED"/>
+
+  <rect x="56" y="112" width="258" height="118" rx="20" fill="#16283F"/>
+  <g transform="translate(288,196) scale(1.9)">
+    <path d="M0,-24 C8,-19 16,-17 22,-17 L22,4 C22,17 12,25 0,32 C-12,25 -22,17 -22,4 L-22,-17 C-16,-17 -8,-19 0,-24 Z" fill="#5E9AFF"/>
+    <path d="M-9,3 l6,7 l13,-16" fill="none" stroke="#16283F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="74" y="150" font-size="20" font-weight="500" fill="#8CBFFF">已连接</text>
+  <text x="74" y="170" font-size="12" fill="#6E9BD4">Home-NAS · 延迟 23ms</text>
+  <rect x="74" y="188" width="66" height="22" rx="11" fill="#24406B"/>
+  <text x="107" y="199" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#9CC3F5">Go 后端</text>
+
+  <rect x="56" y="244" width="125" height="52" rx="14" fill="#212429" stroke="#2E3138" stroke-width="0.5"/>
+  <text x="72" y="262" font-size="11" fill="#9BA0AA">下行</text>
+  <text x="72" y="282" font-size="14" font-weight="500" fill="#E8EAED">24.6 MB</text>
+  <rect x="189" y="244" width="125" height="52" rx="14" fill="#212429" stroke="#2E3138" stroke-width="0.5"/>
+  <text x="205" y="262" font-size="11" fill="#9BA0AA">上行</text>
+  <text x="205" y="282" font-size="14" font-weight="500" fill="#E8EAED">8.2 MB</text>
+
+  <text x="56" y="320" font-size="12" fill="#9BA0AA">隧道</text>
+
+  <rect x="56" y="332" width="258" height="64" rx="16" fill="#212429" stroke="#2E3138" stroke-width="0.5"/>
+  <text x="72" y="358" font-size="14" font-weight="500" fill="#E8EAED">Home-NAS</text>
+  <text x="72" y="378" font-size="11" fill="#9BA0AA">18.140.2.7:51820 · 2.1 GB</text>
+  <rect x="268" y="349" width="44" height="24" rx="12" fill="#5E9AFF"/>
+  <circle cx="301" cy="361" r="9" fill="#FFFFFF"/>
+
+  <rect x="56" y="404" width="258" height="64" rx="16" fill="#212429" stroke="#2E3138" stroke-width="0.5"/>
+  <text x="72" y="430" font-size="14" font-weight="500" fill="#E8EAED">Office</text>
+  <text x="72" y="450" font-size="11" fill="#9BA0AA">203.0.113.9:51820 · 318 MB</text>
+  <rect x="268" y="421" width="44" height="24" rx="12" fill="#3A3D45"/>
+  <circle cx="279" cy="433" r="9" fill="#C9CDD4"/>
+
+  <circle cx="282" cy="570" r="26" fill="#5E9AFF"/>
+  <path d="M282 559 v22 M271 570 h22" stroke="#121417" stroke-width="2.5" stroke-linecap="round"/>
+
+  <rect x="157" y="636" width="56" height="4" rx="2" fill="#3A3D45"/>
+
+  <rect x="360" y="52" width="280" height="88" rx="20" fill="#24262B"/>
+  <g transform="translate(608,116) scale(1.2)">
+    <path d="M0,-24 C8,-19 16,-17 22,-17 L22,4 C22,17 12,25 0,32 C-12,25 -22,17 -22,4 L-22,-17 C-16,-17 -8,-19 0,-24 Z" fill="#4A4D55"/>
+    <path d="M-10,0 h20" fill="none" stroke="#24262B" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="380" y="86" font-size="18" font-weight="500" fill="#9BA0AA">未连接</text>
+  <text x="380" y="108" font-size="12" fill="#6F7480">点击下方按钮添加隧道</text>
+
+  <text x="360" y="182" font-size="13" fill="#44464D" style="color:#44464D">开关 · 两态</text>
+  <rect x="360" y="196" width="56" height="28" rx="14" fill="#3478F6"/>
+  <circle cx="404" cy="210" r="11" fill="#FFFFFF"/>
+  <text x="430" y="210" font-size="12" fill="#5F5E5A" dominant-baseline="central">开启 · MIUI 蓝</text>
+
+  <rect x="360" y="240" width="56" height="28" rx="14" fill="#DCDFE5"/>
+  <circle cx="374" cy="254" r="11" fill="#FFFFFF"/>
+  <text x="430" y="254" font-size="12" fill="#5F5E5A" dominant-baseline="central">关闭 · 灰</text>
+
+  <rect x="360" y="288" width="56" height="28" rx="14" fill="#5E9AFF"/>
+  <circle cx="404" cy="302" r="11" fill="#FFFFFF"/>
+  <text x="430" y="302" font-size="12" fill="#5F5E5A" dominant-baseline="central">暗色 · 亮蓝</text>
+  <rect x="360" y="332" width="56" height="28" rx="14" fill="#3A3D45"/>
+  <circle cx="374" cy="346" r="11" fill="#C9CDD4"/>
+  <text x="430" y="346" font-size="12" fill="#5F5E5A" dominant-baseline="central">暗色 · 关</text>
+
+  <text x="360" y="398" font-size="12" fill="#888780">规格: 轨道 44x24dp 圆角 12dp</text>
+  <text x="360" y="418" font-size="12" fill="#888780">旋钮 18dp · 白色带投影</text>
+  <text x="360" y="438" font-size="12" fill="#888780">点击整行热区 ≥ 48dp</text>
+  <text x="360" y="458" font-size="12" fill="#888780">状态卡色: 亮 #DFF3FE / 暗 #16283F</text>
+  <text x="360" y="478" font-size="12" fill="#888780">装饰图标 84dp 右下 · 参考KernelSU</text>
+</svg>

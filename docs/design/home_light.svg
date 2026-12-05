@@ -1,0 +1,64 @@
+<svg viewBox="0 0 680 680" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>WireGuard HyperOS 风格主页设计图（亮色）</title>
+  <desc>手机屏幕样机：状态卡、统计卡、隧道卡片与 HyperOS 开关</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <text class="th" x="340" y="30" text-anchor="middle" dominant-baseline="central" font-size="15">主页 · 亮色主题</text>
+
+  <rect x="195" y="40" width="290" height="610" rx="30" fill="#F5F6F8" stroke="#DFE1E6" stroke-width="0.5"/>
+
+  <text class="ts" x="225" y="64" font-size="12" fill="#44464D">9:41</text>
+  <rect x="430" y="58" width="16" height="9" rx="2.5" fill="none" stroke="#44464D" stroke-width="1"/>
+  <rect x="432" y="60" width="10" height="5" rx="1" fill="#44464D"/>
+  <path d="M415 66 l5 -4 l5 4 l-2 0 l-3 -2.5 l-3 2.5 z" fill="#44464D"/>
+
+  <path d="M229 90 l-7 7 l7 7" fill="none" stroke="#1B1D22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="340" y="97" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="500" fill="#1B1D22">WireGuard</text>
+  <circle cx="451" cy="88" r="1.6" fill="#1B1D22"/><circle cx="451" cy="94" r="1.6" fill="#1B1D22"/><circle cx="451" cy="100" r="1.6" fill="#1B1D22"/>
+
+  <rect x="211" y="112" width="258" height="118" rx="20" fill="#DFF3FE"/>
+  <g transform="translate(443,196) scale(1.9)">
+    <path d="M0,-24 C8,-19 16,-17 22,-17 L22,4 C22,17 12,25 0,32 C-12,25 -22,17 -22,4 L-22,-17 C-16,-17 -8,-19 0,-24 Z" fill="#3478F6"/>
+    <path d="M-9,3 l6,7 l13,-16" fill="none" stroke="#DFF3FE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="229" y="150" font-size="20" font-weight="500" fill="#12417E">已连接</text>
+  <text x="229" y="170" font-size="12" fill="#4A76A8">Home-NAS · 延迟 23ms</text>
+  <rect x="229" y="188" width="66" height="22" rx="11" fill="#C7E0F8"/>
+  <text x="262" y="199" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#2B5EA7">Go 后端</text>
+
+  <rect x="211" y="244" width="125" height="52" rx="14" fill="#FFFFFF" stroke="#E8EAEF" stroke-width="0.5"/>
+  <text x="227" y="262" font-size="11" fill="#8A8F99">下行</text>
+  <text x="227" y="282" font-size="14" font-weight="500" fill="#1B1D22">24.6 MB</text>
+  <rect x="344" y="244" width="125" height="52" rx="14" fill="#FFFFFF" stroke="#E8EAEF" stroke-width="0.5"/>
+  <text x="360" y="262" font-size="11" fill="#8A8F99">上行</text>
+  <text x="360" y="282" font-size="14" font-weight="500" fill="#1B1D22">8.2 MB</text>
+
+  <text x="211" y="320" font-size="12" fill="#8A8F99">隧道</text>
+
+  <rect x="211" y="332" width="258" height="64" rx="16" fill="#FFFFFF" stroke="#E8EAEF" stroke-width="0.5"/>
+  <text x="227" y="358" font-size="14" font-weight="500" fill="#1B1D22">Home-NAS</text>
+  <text x="227" y="378" font-size="11" fill="#8A8F99">18.140.2.7:51820 · 2.1 GB</text>
+  <rect x="423" y="349" width="44" height="24" rx="12" fill="#3478F6"/>
+  <circle cx="456" cy="361" r="9" fill="#FFFFFF"/>
+
+  <rect x="211" y="404" width="258" height="64" rx="16" fill="#FFFFFF" stroke="#E8EAEF" stroke-width="0.5"/>
+  <text x="227" y="430" font-size="14" font-weight="500" fill="#1B1D22">Office</text>
+  <text x="227" y="450" font-size="11" fill="#8A8F99">203.0.113.9:51820 · 318 MB</text>
+  <rect x="423" y="421" width="44" height="24" rx="12" fill="#DCDFE5"/>
+  <circle cx="434" cy="433" r="9" fill="#FFFFFF"/>
+
+  <rect x="211" y="476" width="258" height="64" rx="16" fill="#FFFFFF" stroke="#E8EAEF" stroke-width="0.5"/>
+  <text x="227" y="502" font-size="14" font-weight="500" fill="#1B1D22">Travel</text>
+  <text x="227" y="522" font-size="11" fill="#8A8F99">未连接</text>
+  <rect x="423" y="493" width="44" height="24" rx="12" fill="#DCDFE5"/>
+  <circle cx="434" cy="505" r="9" fill="#FFFFFF"/>
+
+  <circle cx="437" cy="570" r="26" fill="#3478F6"/>
+  <path d="M437 559 v22 M426 570 h22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+
+  <rect x="312" y="636" width="56" height="4" rx="2" fill="#C9CDD4"/>
+</svg>

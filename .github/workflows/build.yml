@@ -1,0 +1,129 @@
+name: Build WireGuard HyperOS APK
+
+on:
+  push:
+    branches: [master, main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      # ── 1. 源码（含两个 submodule：wireguard-tools / elf-cleaner）──────────
+      - name: Checkout source with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      # ── 2. JDK 21（AGP 9.1 / Gradle 9.3 要求）──────────────────────────────
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # ── 3. Android SDK / NDK / CMake ───────────────────────────────────────
+      # 版本与本地验证通过的环境一致：NDK 28.2.13676358 / CMake 3.22.1 / API 36
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK components
+        run: |
+          sdkmanager --install \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "cmake;3.22.1" \
+            "ndk;28.2.13676358"
+
+      # ── 4. 校验 host 工具链（Go 由 Makefile 自动下载，无需预装）─────────────
+      - name: Verify host toolchain
+        run: |
+          for t in cc make curl flock patch sha256sum tar ninja; do
+            command -v "$t" >/dev/null || { echo "::error::missing host tool: $t"; exit 1; }
+          done
+          echo "Host toolchain OK"
+
+      # ── 5. 缓存（Gradle 依赖 + Go 工具链 tarball + Go modules）─────────────
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Cache Go toolchain and modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/golang
+            ~/.gradle/caches/modules-2/files-2.1/golang.zx2c4.com
+          key: ${{ runner.os }}-wg-go-${{ hashFiles('tunnel/tools/libwg-go/go.sum') }}
+          restore-keys: ${{ runner.os }}-wg-go-
+
+      # ── 6. 编译 ────────────────────────────────────────────────────────────
+      # tunnel/build.gradle.kts 的 targets() 已恢复 libwg-go.so：
+      # CMake custom target → NDK prebuilt make → Makefile 下载 Go 1.24.3
+      # → CGO_ENABLED=1 GOOS=android GOARCH=arm64 go build -buildmode c-shared
+      - name: Build release APK (incl. libwg-go.so)
+        env:
+          GOPROXY: https://proxy.golang.org,direct
+        run: |
+          chmod +x gradlew
+          ./gradlew :ui:assembleRelease --no-daemon --stacktrace
+
+      # ── 7. 验证三个 native so 全部打进 APK ────────────────────────────────
+      - name: Verify native libraries in APK
+        run: |
+          APK=ui/build/outputs/apk/release/ui-release-unsigned.apk
+          echo "Native libs in APK:"
+          unzip -l "$APK" | grep 'lib/arm64-v8a/' || true
+          for so in libwg-go.so libwg.so libwg-quick.so; do
+            unzip -l "$APK" | grep -q "lib/arm64-v8a/$so" \
+              || { echo "::error::$so MISSING from APK"; exit 1; }
+          done
+          echo "All native libraries present (libwg-go.so OK)"
+
+      # ── 8. 签名（临时 keystore，仅用于分发；正式发布请改用 Secrets）────────
+      - name: Generate temporary signing keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore ci-release.jks \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=WireGuard CI, OU=CI, O=WireGuard, L=NA, ST=NA, C=US" \
+            >/dev/null 2>&1
+
+      - name: Sign and verify APK
+        run: |
+          mkdir -p artifacts
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$APKSIGNER" sign \
+            --ks ci-release.jks \
+            --ks-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --key-pass pass:android \
+            --out artifacts/WireGuard-HyperOS-release.apk \
+            ui/build/outputs/apk/release/ui-release-unsigned.apk
+          "$APKSIGNER" verify artifacts/WireGuard-HyperOS-release.apk
+          ls -lh artifacts/
+
+      # ── 9. 产物 ────────────────────────────────────────────────────────────
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: WireGuard-HyperOS-release
+          path: |
+            artifacts/*.apk
+            ui/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+
+      - name: Create GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.apk
