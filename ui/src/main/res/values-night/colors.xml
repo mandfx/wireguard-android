@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright © 2017-2025 WireGuard LLC. All Rights Reserved.
+  ~ SPDX-License-Identifier: Apache-2.0
+  -->
+<resources>
+    <color name="wg_card">#212429</color>
+    <color name="wg_hero_on_bg">#16283F</color>
+    <color name="wg_hero_off_bg">#24262B</color>
+    <color name="wg_hero_on_title">#8CBFFF</color>
+    <color name="wg_hero_off_title">#E8EAED</color>
+    <color name="wg_hero_on_sub">#6E9BD4</color>
+    <color name="wg_hero_off_sub">#9BA0AA</color>
+    <color name="wg_hero_tag_on_bg">#24406B</color>
+    <color name="wg_hero_tag_on_text">#9CC3F5</color>
+    <color name="wg_hero_tag_off_bg">#33363D</color>
+    <color name="wg_hero_tag_off_text">#9BA0AA</color>
+    <color name="wg_hero_shield_on">#5E9AFF</color>
+    <color name="wg_hero_shield_off">#4A4D55</color>
+    <color name="wg_switch_on">#5E9AFF</color>
+    <color name="wg_switch_off">#3A3D45</color>
+</resources>

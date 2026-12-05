@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ 设置页开关 widget：复用 ToggleSwitch 的 Canvas 自绘胶囊，
+  ~ 与主页隧道开关外观完全一致。SwitchPreferenceCompat 只要求
+  ~ id=switchWidget 且是 CompoundButton 子类，ToggleSwitch 满足。
+  -->
+<com.wireguard.android.widget.ToggleSwitch
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/switchWidget"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:minWidth="0dp"
+    android:minHeight="0dp"
+    android:focusable="false"
+    android:clickable="false"
+    android:background="@null"
+    app:buttonTint="@null" />
